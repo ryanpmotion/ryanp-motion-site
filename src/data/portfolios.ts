@@ -102,7 +102,7 @@ export const saasPortfolio: PortfolioConfig = {
       { label: 'Review', detail: '2 revision rounds via Frame.io review link' },
     ],
   },
-  contactEmail: 'ryan@ryanpmotion.com',
+  contactEmail: 'ryanpmotion@gmail.com',
   footerMeta: 'Product Launch & Feature Trailers',
 };
 
@@ -176,6 +176,6 @@ export const localPortfolio: PortfolioConfig = {
       { label: 'Terms', detail: 'One-time flat rate — no retainer required' },
     ],
   },
-  contactEmail: 'ryan@ryanpmotion.com',
+  contactEmail: 'ryanpmotion@gmail.com',
   footerMeta: 'Northern Virginia · Local Ad Creative',
 };
