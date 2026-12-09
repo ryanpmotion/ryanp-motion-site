@@ -50,6 +50,15 @@ export const saasPortfolio: PortfolioConfig = {
   workAspect: '16/9',
   videos: [
     {
+      slug: 'gradon',
+      title: 'Gradon — 20s Launch Trailer',
+      videoSrc: '/videos/gradon.mp4',
+      posterSrc: '/posters/gradon.jpg',
+      formatLabel: '16:9',
+      conceptTag: 'Spec Concept',
+      aspect: '16/9',
+    },
+    {
       slug: 'localhero',
       title: 'Localhero.ai',
       videoSrc: '/videos/localhero.mp4',
@@ -76,15 +85,6 @@ export const saasPortfolio: PortfolioConfig = {
       conceptTag: 'Spec Concept',
       aspect: '16/9',
     },
-    {
-      slug: 'papaya',
-      title: 'Papaya',
-      videoSrc: '/videos/papaya.mp4',
-      posterSrc: '/posters/papaya.jpg',
-      formatLabel: '16:9 Widescreen',
-      conceptTag: 'Spec Concept',
-      aspect: '16/9',
-    },
   ],
   pricing: {
     sectionLabel: 'Scope & Pricing',
@@ -102,7 +102,7 @@ export const saasPortfolio: PortfolioConfig = {
       { label: 'Review', detail: '2 revision rounds via Frame.io review link' },
     ],
   },
-  contactEmail: 'ryan@ryanpmotion.com',
+  contactEmail: 'ryanpmotion@gmail.com',
   footerMeta: 'Product Launch & Feature Trailers',
 };
 
@@ -176,6 +176,6 @@ export const localPortfolio: PortfolioConfig = {
       { label: 'Terms', detail: 'One-time flat rate — no retainer required' },
     ],
   },
-  contactEmail: 'ryan@ryanpmotion.com',
+  contactEmail: 'ryanpmotion@gmail.com',
   footerMeta: 'Northern Virginia · Local Ad Creative',
 };
