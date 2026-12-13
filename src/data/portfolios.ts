@@ -59,6 +59,15 @@ export const saasPortfolio: PortfolioConfig = {
       aspect: '16/9',
     },
     {
+      slug: 'caveman',
+      title: 'Caveman — Launch Trailer',
+      videoSrc: '/videos/caveman.mp4',
+      posterSrc: '/posters/caveman.jpg',
+      formatLabel: '16:9',
+      conceptTag: 'Spec Concept',
+      aspect: '16/9',
+    },
+    {
       slug: 'localhero',
       title: 'Localhero.ai',
       videoSrc: '/videos/localhero.mp4',
@@ -72,15 +81,6 @@ export const saasPortfolio: PortfolioConfig = {
       title: 'Lightfield',
       videoSrc: '/videos/lightfield.mp4',
       posterSrc: '/posters/lightfield.jpg',
-      formatLabel: '16:9 Widescreen',
-      conceptTag: 'Spec Concept',
-      aspect: '16/9',
-    },
-    {
-      slug: 'graphide',
-      title: 'Graphide',
-      videoSrc: '/videos/graphide.mp4',
-      posterSrc: '/posters/graphide.jpg',
       formatLabel: '16:9 Widescreen',
       conceptTag: 'Spec Concept',
       aspect: '16/9',
@@ -102,7 +102,7 @@ export const saasPortfolio: PortfolioConfig = {
       { label: 'Review', detail: '2 revision rounds via Frame.io review link' },
     ],
   },
-  contactEmail: 'ryanpmotion@gmail.com',
+  contactEmail: 'ryan@ryanpmotion.com',
   footerMeta: 'Product Launch & Feature Trailers',
 };
 
@@ -176,6 +176,6 @@ export const localPortfolio: PortfolioConfig = {
       { label: 'Terms', detail: 'One-time flat rate — no retainer required' },
     ],
   },
-  contactEmail: 'ryanpmotion@gmail.com',
+  contactEmail: 'ryan@ryanpmotion.com',
   footerMeta: 'Northern Virginia · Local Ad Creative',
 };
