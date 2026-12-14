@@ -1,97 +1,162 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { VideoItem } from '../data/portfolios';
 
 interface VideoCardProps {
   item: VideoItem;
-  registerRef: (slug: string, el: HTMLVideoElement | null) => void;
-  onPlayVideo: (slug: string) => void;
+  isActive: boolean;
+  onActivate: (slug: string) => void;
+  accent?: 'charcoal' | 'cobalt';
 }
 
-export function VideoCard({ item, registerRef, onPlayVideo }: VideoCardProps) {
-  const localRef = useRef<HTMLVideoElement | null>(null);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+export function VideoCard({
+  item,
+  isActive,
+  onActivate,
+  accent = 'charcoal',
+}: VideoCardProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
 
-  const setVideoRef = (el: HTMLVideoElement | null) => {
-    localRef.current = el;
-    registerRef(item.slug, el);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    if (!isActive) {
+      el.pause();
+      el.muted = true;
+      el.loop = true;
+      if (el.currentTime !== 0) {
+        try {
+          el.currentTime = 0;
+        } catch {
+          // Ignore seek errors before metadata is loaded
+        }
+      }
+      setIsPreviewPlaying(false);
+    }
+  }, [isActive]);
+
+  const handleMouseEnter = () => {
+    if (isActive) return;
+    const el = videoRef.current;
+    if (!el) return;
+    setIsHovering(true);
+    el.muted = true;
+    el.loop = true;
+    void el.play().catch(() => {
+      // Ignore autoplay restrictions if any
+    });
   };
 
-  const handlePlayClick = () => {
-    const el = localRef.current;
+  const handleMouseLeave = () => {
+    if (isActive) return;
+    const el = videoRef.current;
+    setIsHovering(false);
+    setIsPreviewPlaying(false);
+    if (!el) return;
+    el.pause();
+    try {
+      el.currentTime = 0;
+    } catch {
+      // Ignore seek errors before metadata is loaded
+    }
+  };
+
+  const handleCardClick = () => {
+    if (isActive) return;
+    const el = videoRef.current;
+    onActivate(item.slug);
     if (!el) return;
     el.muted = false;
-    setHasStarted(true);
-    void el.play();
+    el.loop = false;
+    try {
+      el.currentTime = 0;
+    } catch {
+      // Ignore seek errors before metadata is loaded
+    }
+    void el.play().catch(() => {
+      // Fallback if unmuted play is blocked
+    });
   };
 
-  const aspectClass =
-    item.aspect === '16/9' ? 'aspect-video' : 'aspect-[9/16]';
+  const aspectClass = item.aspect === '16/9' ? 'aspect-video' : 'aspect-[9/16]';
+  const showPoster = !isActive && !isPreviewPlaying;
 
   return (
     <article className="group flex flex-col">
       <div
-        className={`relative w-full overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#06080d] transition-colors duration-200 group-hover:border-[var(--line-hover)] ${aspectClass}`}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onClick={handleCardClick}
+        className={`relative w-full overflow-hidden rounded-2xl border border-[#E7E5E0] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-200 ${
+          !isActive ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(20,20,19,0.08)]' : ''
+        } ${aspectClass}`}
       >
         <video
-          ref={setVideoRef}
+          ref={videoRef}
           src={item.videoSrc}
           poster={item.posterSrc}
           preload="metadata"
           playsInline
-          controls={hasStarted}
-          onPlay={() => {
-            setHasStarted(true);
-            setIsPlaying(true);
-            onPlayVideo(item.slug);
+          controls={isActive}
+          onPlaying={() => {
+            if (!isActive) {
+              setIsPreviewPlaying(true);
+            }
           }}
-          onPause={() => setIsPlaying(false)}
-          onEnded={() => setIsPlaying(false)}
-          className="h-full w-full object-cover bg-black"
+          className="h-full w-full bg-[#141413] object-cover"
         />
 
-        {!isPlaying && (
-          <div
-            className={`absolute inset-0 flex items-center justify-center ${
-              hasStarted ? 'pointer-events-none' : 'cursor-pointer bg-black/15 transition-colors duration-200 hover:bg-black/5'
-            }`}
-            onClick={!hasStarted ? handlePlayClick : undefined}
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handlePlayClick();
-              }}
-              aria-label={`Play ${item.title} with sound`}
-              className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(232,238,248,0.28)] bg-[rgba(10,14,22,0.72)] text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[var(--line-hover)] hover:bg-[rgba(18,24,38,0.88)] focus-visible:outline-1 focus-visible:outline-[var(--blue-soft)]"
+        {/* Crisp .jpg poster overlay when idle so mouseLeave returns cleanly to poster */}
+        <img
+          src={item.posterSrc}
+          alt={item.title}
+          loading="lazy"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+            showPoster ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* Floating top-right mono spec pill */}
+        <div
+          className={`pointer-events-none absolute top-3 right-3 z-10 rounded-full border border-white/15 bg-[#141413]/75 px-2.5 py-1 font-mono-meta text-[10.5px] font-medium tracking-[0.04em] text-white backdrop-blur-md transition-opacity duration-200 ${
+            isActive ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          {item.specBadge}
+        </div>
+
+        {/* Subtle play / sound affordance when not actively playing with sound */}
+        {!isActive && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div
+              className={`flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#141413]/70 text-white shadow-sm backdrop-blur-md transition-all duration-200 ${
+                isHovering
+                  ? 'scale-105 bg-[#141413]/85 opacity-95'
+                  : 'opacity-90 group-hover:scale-105'
+              } ${
+                accent === 'cobalt'
+                  ? 'group-hover:border-[#DBEAFE]/60'
+                  : 'group-hover:border-white/40'
+              }`}
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="ml-0.5 h-4 w-4"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-4 w-4">
                 <path d="M8 5.14v14l11-7-11-7z" />
               </svg>
-            </button>
+            </div>
           </div>
         )}
       </div>
 
-      <div
-        className={
-          item.aspect === '16/9'
-            ? 'mt-3 flex items-baseline justify-between gap-3'
-            : 'mt-3 flex flex-col gap-0.5'
-        }
-      >
-        <h3 className="text-[14px] sm:text-[15px] font-medium tracking-[-0.015em] text-[var(--ink)]">
+      <div className="mt-3 flex items-baseline justify-between gap-3 px-0.5">
+        <h3 className="text-[15px] font-medium tracking-[-0.02em] text-[#141413]">
           {item.title}
         </h3>
-        <p className="font-mono-meta shrink-0 text-[10.5px] sm:text-[11px] tracking-[0.03em] text-[var(--ink-3)]">
-          {item.formatLabel} &middot; {item.conceptTag}
-        </p>
+        <span className="font-mono-meta shrink-0 text-[11px] tracking-[0.02em] text-[#78716C]">
+          {item.conceptTag}
+        </span>
       </div>
     </article>
   );
