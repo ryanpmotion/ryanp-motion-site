@@ -31,8 +31,10 @@ const pilotFeatures = [
 export function LocalPage() {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [businessName, setBusinessName] = useState('');
-  const [businessLink, setBusinessLink] = useState('');
-  const [submittedNote, setSubmittedNote] = useState(false);
+  const [websiteOrInstagram, setWebsiteOrInstagram] = useState('');
+  const [emailOrPhone, setEmailOrPhone] = useState('');
+  const [gotcha, setGotcha] = useState('');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -47,14 +49,39 @@ export function LocalPage() {
     }
   };
 
-  const handleSampleSubmit = (e: FormEvent) => {
+  const handleSampleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const cleanName = businessName.trim() || 'My Business';
-    const cleanLink = businessLink.trim() || '(not provided)';
-    const subject = `Free Sample Reel Request — ${cleanName}`;
-    const body = `Hi Ryan,\n\nI'd love a free sample reel for ${cleanName}.\n\nWebsite / Instagram: ${cleanLink}\n\nThanks!`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSubmittedNote(true);
+    if (submitStatus === 'submitting') return;
+    setSubmitStatus('submitting');
+
+    try {
+      const response = await fetch('https://formspree.io/f/xwlbblzr', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          businessName: businessName.trim(),
+          websiteOrInstagram: websiteOrInstagram.trim(),
+          emailOrPhone: emailOrPhone.trim(),
+          _gotcha: gotcha,
+          _subject: 'New Local Sample Reel Request — RyanP Motion',
+        }),
+      });
+
+      if (response.ok) {
+        setSubmitStatus('success');
+        setBusinessName('');
+        setWebsiteOrInstagram('');
+        setEmailOrPhone('');
+        setGotcha('');
+      } else {
+        setSubmitStatus('error');
+      }
+    } catch {
+      setSubmitStatus('error');
+    }
   };
 
   return (
@@ -267,39 +294,76 @@ export function LocalPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSampleSubmit} className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto]">
-              <input
-                type="text"
-                required
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Your Business Name"
-                aria-label="Your Business Name"
-                className="h-11 rounded-xl border border-[#E7E5E0] bg-white px-4 text-[14px] text-[#141413] placeholder:text-[#78716C] focus:border-[#2563EB] focus:outline-none"
-              />
-              <input
-                type="text"
-                required
-                value={businessLink}
-                onChange={(e) => setBusinessLink(e.target.value)}
-                placeholder="Website or Instagram Link"
-                aria-label="Website or Instagram Link"
-                className="h-11 rounded-xl border border-[#E7E5E0] bg-white px-4 text-[14px] text-[#141413] placeholder:text-[#78716C] focus:border-[#2563EB] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#141413] px-6 text-[13.5px] font-medium whitespace-nowrap text-white transition-opacity hover:opacity-90"
-              >
-                Send Free Sample Request →
-              </button>
-            </form>
+            {submitStatus === 'success' ? (
+              <div className="mt-6 rounded-xl border border-[#2563EB]/25 bg-white p-5 text-[14.5px] font-medium text-[#141413] shadow-xs">
+                Got it — I&apos;ll review your page and send your sample concept within 48 hours.
+              </div>
+            ) : (
+              <form onSubmit={handleSampleSubmit} className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <input
+                  type="text"
+                  name="businessName"
+                  required
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Your Business Name"
+                  aria-label="Your Business Name"
+                  className="h-11 rounded-xl border border-[#E7E5E0] bg-white px-4 text-[14px] text-[#141413] placeholder:text-[#78716C] focus:border-[#2563EB] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  name="websiteOrInstagram"
+                  required
+                  value={websiteOrInstagram}
+                  onChange={(e) => setWebsiteOrInstagram(e.target.value)}
+                  placeholder="Website or Instagram Link"
+                  aria-label="Website or Instagram Link"
+                  className="h-11 rounded-xl border border-[#E7E5E0] bg-white px-4 text-[14px] text-[#141413] placeholder:text-[#78716C] focus:border-[#2563EB] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  name="emailOrPhone"
+                  required
+                  value={emailOrPhone}
+                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  placeholder="Your Email or Phone"
+                  aria-label="Your Email or Phone"
+                  className="h-11 rounded-xl border border-[#E7E5E0] bg-white px-4 text-[14px] text-[#141413] placeholder:text-[#78716C] focus:border-[#2563EB] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  name="_gotcha"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={gotcha}
+                  onChange={(e) => setGotcha(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+                <div className="md:col-span-3">
+                  <button
+                    type="submit"
+                    disabled={submitStatus === 'submitting'}
+                    className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#141413] px-6 text-[13.5px] font-medium whitespace-nowrap text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitStatus === 'submitting' ? 'Submitting...' : 'Send Free Sample Request →'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {submitStatus === 'error' && (
+              <p className="mt-3 text-[13.5px] text-red-600">
+                Something went wrong sending your request. Please email{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium underline">
+                  {CONTACT_EMAIL}
+                </a>{' '}
+                directly.
+              </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-[#57534E]">
-              <span>
-                {submittedNote
-                  ? 'Opening your email app — or send directly to:'
-                  : 'Prefer to email directly?'}
-              </span>
+              <span>Prefer to email directly?</span>
               <button
                 type="button"
                 onClick={handleCopyEmail}
