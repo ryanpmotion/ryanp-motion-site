@@ -17,7 +17,7 @@ export const saasVideos: VideoItem[] = [
     videoSrc: '/videos/gradon.mp4',
     posterSrc: '/posters/gradon.jpg',
     specBadge: '20S · 3D',
-    conceptTag: 'Spec Concept',
+    conceptTag: '16:9 · Spec Concept',
     aspect: '16/9',
   },
   {
@@ -26,7 +26,7 @@ export const saasVideos: VideoItem[] = [
     videoSrc: '/videos/caveman.mp4',
     posterSrc: '/posters/caveman.jpg',
     specBadge: '20S · 3D',
-    conceptTag: 'Spec Concept',
+    conceptTag: '16:9 · Spec Concept',
     aspect: '16/9',
   },
   {
@@ -35,7 +35,7 @@ export const saasVideos: VideoItem[] = [
     videoSrc: '/videos/localhero.mp4',
     posterSrc: '/posters/localhero.jpg',
     specBadge: '20S · VO',
-    conceptTag: 'Spec Concept',
+    conceptTag: '16:9 · Spec Concept',
     aspect: '16/9',
   },
   {
@@ -44,7 +44,7 @@ export const saasVideos: VideoItem[] = [
     videoSrc: '/videos/lightfield.mp4',
     posterSrc: '/posters/lightfield.jpg',
     specBadge: '19S · VO',
-    conceptTag: 'Spec Concept',
+    conceptTag: '16:9 · Spec Concept',
     aspect: '16/9',
   },
 ];
